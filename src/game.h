@@ -38,8 +38,14 @@ private:
     std::unique_ptr<VertexBuffer> m_vb;
     std::unique_ptr<IndexBuffer> m_ib;
 
+    glm::mat4 m_proj;
+    glm::mat4 m_view;
+    glm::mat4 m_model;
     glm::mat4 m_mvp;
     Camera m_camera;
+
+    std::unique_ptr<glm::vec3> m_translationA;
+    std::unique_ptr<glm::vec3> m_translationB;
     
     GLFWwindow* m_window = nullptr;
 };

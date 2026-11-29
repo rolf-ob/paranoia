@@ -18,10 +18,10 @@ void Game::init_drawing() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     float positions[] = {
-        100.0f, 100.0f, 0.0f, 0.0f,
-        500.0f, 100.0f, 1.0f, 0.0f,
-        500.0f, 500.0f, 1.0f, 1.0f,
-        100.0f, 500.0f, 0.0f, 1.0f
+        -50.0f, -50.0f, 0.0f, 0.0f,
+         50.0f, -50.0f, 1.0f, 0.0f,
+         50.0f,  50.0f, 1.0f, 1.0f,
+        -50.0f,  50.0f, 0.0f, 1.0f
     };
 
     unsigned int indices[] {
@@ -41,6 +41,10 @@ void Game::init_drawing() {
     layout.push<float>(2);
     m_va->add_buffer(*m_vb, layout);
     m_ib = std::make_unique<IndexBuffer>(indices, 6);
+
+    m_proj = glm::ortho(0.0f, consts::WIDTH, 0.0f, consts::HEIGHT, -1.0f, 1.0f);
+    m_translationA = std::make_unique<glm::vec3>(0, 0, 0);
+    m_translationB = std::make_unique<glm::vec3>(100, 0, 0);
 }
 
 void Game::cleanup_drawing() {
@@ -53,18 +57,25 @@ void Game::cleanup_drawing() {
 }
 
 void Game::draw() {
-    glm::mat4 proj = glm::ortho(0.0f, consts::WIDTH, 0.0f, consts::HEIGHT, -1.0f, 1.0f);
-    glm::mat4 view = glm::translate(glm::mat4(1.0f), glm::vec3(-m_camera.x, -m_camera.y, -m_camera.z));
-    glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(0, 0, 0));
-    m_mvp = proj * view * model;
-
     m_renderer->clear();
 
     m_shader->bind();
     m_texture->bind();
     m_shader->set_uniform_1i("u_texture", 0);
-    //m_shader->set_uniform_4f("u_color", 1.0f, 1.0f, 1.0f, 0.5f);
-    m_shader->set_uniform_mat4f("u_mvp", m_mvp);
+    
+    m_view = glm::translate(glm::mat4(1.0f), glm::vec3(-m_camera.x, -m_camera.y, 0));
 
-    m_renderer->draw(*m_va, *m_ib, *m_shader);
+    {
+        m_model = glm::translate(glm::mat4(1.0f), *m_translationA);
+        m_mvp = m_proj * m_view * m_model;
+        m_shader->set_uniform_mat4f("u_mvp", m_mvp);
+        m_renderer->draw(*m_va, *m_ib, *m_shader);
+    }
+    
+    {
+        m_model = glm::translate(glm::mat4(1.0f), *m_translationB);
+        m_mvp = m_proj * m_view * m_model;
+        m_shader->set_uniform_mat4f("u_mvp", m_mvp);
+        m_renderer->draw(*m_va, *m_ib, *m_shader);
+    }
 }
