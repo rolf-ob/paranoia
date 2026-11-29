@@ -1,9 +1,11 @@
 #pragma once
 
+#include <memory>
+
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 
-#include <memory>
+#include "camera.h"
 
 class Renderer;
 class Shader;
@@ -36,7 +38,8 @@ private:
     std::unique_ptr<VertexBuffer> m_vb;
     std::unique_ptr<IndexBuffer> m_ib;
 
-    glm::mat4 m_proj;
+    glm::mat4 m_mvp;
+    Camera m_camera;
     
     GLFWwindow* m_window = nullptr;
 };

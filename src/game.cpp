@@ -2,6 +2,7 @@
 #include <stdexcept>
 
 #include "game.h"
+#include "camera.h"
 #include "graphics.h"
 #include "graphics/renderer.h"
 #include "graphics/shader.h"
@@ -9,6 +10,7 @@
 #include "graphics/vertex_array.h"
 #include "graphics/vertex_buffer.h"
 #include "graphics/index_buffer.h"
+#include "constants.h"
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     glViewport(0, 0, width, height);
@@ -27,7 +29,7 @@ Game::Game() {
         glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
     #endif
 
-    m_window = glfwCreateWindow(1440, 720, "Paranoia", nullptr, nullptr);
+    m_window = glfwCreateWindow(consts::WIDTH, consts::HEIGHT, consts::TITLE, nullptr, nullptr);
     if (m_window == NULL) {
         glfwTerminate();
         throw std::runtime_error("Failed to create GLFW window");
