@@ -12,8 +12,18 @@
 #include "graphics/index_buffer.h"
 #include "constants.h"
 
-void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+void Game::resize(int width, int height) {
+    if (width == 0 || height == 0)
+        return;
+    
     glViewport(0, 0, width, height);
+    m_proj = glm::ortho(0.0f, static_cast<float>(width), 0.0f, static_cast<float>(height), -1.0f, 1.0f);
+}
+
+void Game::framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+    auto* game = static_cast<Game*>(glfwGetWindowUserPointer(window));
+    if (game)
+        game->resize(width, height);
 }
 
 Game::Game() {
@@ -35,6 +45,7 @@ Game::Game() {
         throw std::runtime_error("Failed to create GLFW window");
     }
     glfwMakeContextCurrent(m_window);
+    glfwSetWindowUserPointer(m_window, this);
     glfwSetFramebufferSizeCallback(m_window, framebuffer_size_callback);
     glfwSwapInterval(1);
 

@@ -26,7 +26,9 @@ public:
 
     void set_uniform_1i(const std::string& name, int value);
     void set_uniform_1f(const std::string& name, float value);
-    void set_uniform_4f(const std::string& name, float v0, float v1, float f3, float f4);
+    void set_uniform_2f(const std::string& name, glm::vec2 value);
+    void set_uniform_3f(const std::string& name, glm::vec3 value);
+    void set_uniform_4f(const std::string& name, glm::vec4 value);
     void set_uniform_mat4f(const std::string& name, glm::mat4& matrix);
 
 private:

@@ -100,9 +100,16 @@ void Shader::set_uniform_1f(const std::string &name, float value) {
     glUniform1f(get_uniform_location(name), value);
 }
 
-void Shader::set_uniform_4f(const std::string &name, float v0, float v1, float v2, float v3)
-{
-    glUniform4f(get_uniform_location(name), v0, v1, v2, v3);
+void Shader::set_uniform_2f(const std::string &name, glm::vec2 value) {
+    glUniform2f(get_uniform_location(name), value.x, value.y);
+}
+
+void Shader::set_uniform_3f(const std::string &name, glm::vec3 value) {
+    glUniform3f(get_uniform_location(name), value.x, value.y, value.z);
+}
+
+void Shader::set_uniform_4f(const std::string &name, glm::vec4 value) {
+    glUniform4f(get_uniform_location(name), value.x, value.y, value.z, value.w);
 }
 
 void Shader::set_uniform_mat4f(const std::string &name, glm::mat4& matrix) {

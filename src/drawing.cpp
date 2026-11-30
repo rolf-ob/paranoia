@@ -18,20 +18,20 @@ void Game::init_drawing() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     float positions[] = {
-        -50.0f, -50.0f, 0.0f, 0.0f,
-         50.0f, -50.0f, 1.0f, 0.0f,
-         50.0f,  50.0f, 1.0f, 1.0f,
-        -50.0f,  50.0f, 0.0f, 1.0f
+        0.0f,               0.0f,               0.0f, 0.0f,
+        consts::TILE_QUAD,  0.0f,               1.0f, 0.0f,
+        consts::TILE_QUAD,  consts::TILE_QUAD,  1.0f, 1.0f,
+        0.0f,               consts::TILE_QUAD,  0.0f, 1.0f
     };
 
     unsigned int indices[] {
         0, 1, 2,
-        2, 3, 0
+        2, 3, 0,
     };
 
     m_renderer = std::make_unique<Renderer>();
     m_shader = std::make_unique<Shader>(RES_DIR "shaders/basic.shader");
-    m_texture = std::make_unique<Texture>(RES_DIR "textures/catboom.png");
+    m_texture = std::make_unique<Texture>(RES_DIR "textures/tile.png");
 
     m_va = std::make_unique<VertexArray>();
     m_vb = std::make_unique<VertexBuffer>(positions, sizeof(positions));
@@ -44,7 +44,7 @@ void Game::init_drawing() {
 
     m_proj = glm::ortho(0.0f, consts::WIDTH, 0.0f, consts::HEIGHT, -1.0f, 1.0f);
     m_translationA = std::make_unique<glm::vec3>(0, 0, 0);
-    m_translationB = std::make_unique<glm::vec3>(100, 0, 0);
+    m_translationB = std::make_unique<glm::vec3>(consts::HEX_WIDTH, 0, 0);
 }
 
 void Game::cleanup_drawing() {
@@ -54,6 +54,9 @@ void Game::cleanup_drawing() {
     m_va.reset();
     m_vb.reset();
     m_ib.reset();
+
+    m_translationA.reset();
+    m_translationB.reset();
 }
 
 void Game::draw() {

@@ -27,10 +27,10 @@ add_executable(
     
     src/graphics/renderer.cpp
     src/graphics/shader.cpp
+    src/graphics/texture.cpp
     src/graphics/vertex_array.cpp
     src/graphics/vertex_buffer.cpp
     src/graphics/index_buffer.cpp
-    src/graphics/texture.cpp
 )
 
 target_include_directories(OpenGL PRIVATE src include)

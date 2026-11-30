@@ -23,6 +23,9 @@ public:
     void run();
 
 private:
+    static void framebuffer_size_callback(GLFWwindow* window, int width, int height);
+    void resize(int width, int height);
+
     void init_drawing();
     void cleanup_drawing();
 
