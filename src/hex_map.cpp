@@ -1,3 +1,5 @@
+#include <iostream>
+
 #include "hex_map.h"
 
 HexTile* HexMap::get_tile(HexCoord coord) {
@@ -15,4 +17,20 @@ bool HexMap::has_tile(HexCoord coord) const {
 
 void HexMap::add_tile(HexCoord coord) {
     m_tiles.emplace(coord, HexTile{coord});
+}
+
+std::size_t HexMap::get_count() const {
+    return m_tiles.size();
+}
+
+void HexMap::generate(int radius) {
+    m_tiles.clear();
+
+    for (int q = -radius; q <= radius; q++) {
+        for (int r = -radius; r <= radius; r++)
+        {
+            if (std::abs(-q - r) <= radius)
+                add_tile(HexCoord{q, r});
+        }
+    }
 }

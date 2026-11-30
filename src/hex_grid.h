@@ -3,6 +3,8 @@
 #include <cmath>
 #include <functional>
 
+#include "glm/glm.hpp"
+
 struct HexCoord {
     int q;
     int r;
@@ -15,6 +17,11 @@ struct HexCoordHash {
 
         return hash1 ^ (hash2 << 1);
     }
+};
+
+struct TileVertex {
+    glm::vec2 position;
+    glm::vec2 texCoord;
 };
 
 enum class HexDirection {
@@ -67,4 +74,36 @@ inline int get_distance(HexCoord a, HexCoord b) {
 
 inline bool operator==(const HexCoord& a, const HexCoord& b) {
     return a.q == b.q && a.r == b.r;
+}
+
+inline glm::vec2 hex_to_world(HexCoord coord, float size) {
+    glm::vec2 world;
+
+    world.x = std::sqrt(3.0f) * size * (coord.q + coord.r / 2.0f);
+    world.y = (3.0f / 2.0f) * size * coord.r;
+
+    return world;
+}
+
+inline std::array<glm::vec2, 4> get_hex_quad(glm::vec2 center, float size) {
+    float half_width = std::sqrt(3.0f) * size / 2.0f;
+    float half_height = size;
+
+    return {
+        glm::vec2(center.x - half_width, center.y - half_height),
+        glm::vec2(center.x + half_width, center.y - half_height),
+        glm::vec2(center.x + half_width, center.y + half_height),
+        glm::vec2(center.x - half_width, center.y + half_height)
+    };
+}
+
+inline std::array<TileVertex, 4> get_hex_quad_vertices(glm::vec2 center, float size) {
+    auto hex_quad = get_hex_quad(center, size);
+
+    return {
+        TileVertex{hex_quad[0], glm::vec2(0.0f, 0.0f)},
+        TileVertex{hex_quad[1], glm::vec2(1.0f, 0.0f)},
+        TileVertex{hex_quad[2], glm::vec2(1.0f, 1.0f)},
+        TileVertex{hex_quad[3], glm::vec2(0.0f, 1.0f)}
+    };
 }

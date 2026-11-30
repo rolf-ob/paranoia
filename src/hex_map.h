@@ -13,6 +13,8 @@ public:
     HexTile* get_tile(HexCoord coord);
     bool has_tile(HexCoord coord) const;
     void add_tile(HexCoord coord);
+    std::size_t get_count() const;
+    void generate(int radius);
 
 private:
     std::unordered_map<HexCoord, HexTile, HexCoordHash> m_tiles;

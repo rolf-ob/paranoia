@@ -4,6 +4,9 @@
 
 #include "game.h"
 #include "camera.h"
+#include "constants.h"
+#include "hex_map.h"
+
 #include "graphics.h"
 #include "graphics/renderer.h"
 #include "graphics/shader.h"
@@ -11,7 +14,6 @@
 #include "graphics/vertex_array.h"
 #include "graphics/vertex_buffer.h"
 #include "graphics/index_buffer.h"
-#include "constants.h"
 
 void Game::framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     auto* game = static_cast<Game*>(glfwGetWindowUserPointer(window));

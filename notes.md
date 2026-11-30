@@ -1,1 +1,0 @@
-scroll zoom, hex grid, hex map
