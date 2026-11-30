@@ -18,15 +18,23 @@ void Game::init_drawing() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     float positions[] = {
-        0.0f,               0.0f,               0.0f, 0.0f,
-        consts::TILE_QUAD,  0.0f,               1.0f, 0.0f,
-        consts::TILE_QUAD,  consts::TILE_QUAD,  1.0f, 1.0f,
-        0.0f,               consts::TILE_QUAD,  0.0f, 1.0f
+        0.0f,                       0.0f,               0.0f, 0.0f,
+        consts::TILE_QUAD,          0.0f,               1.0f, 0.0f,
+        consts::TILE_QUAD,          consts::TILE_QUAD,  1.0f, 1.0f,
+        0.0f,                       consts::TILE_QUAD,  0.0f, 1.0f,
+        
+        0.0f,             + 100.0f, 0.0f,               0.0f, 0.0f,
+        consts::TILE_QUAD + 100.0f, 0.0f,               1.0f, 0.0f,
+        consts::TILE_QUAD + 100.0f, consts::TILE_QUAD,  1.0f, 1.0f,
+        0.0f,             + 100.0f, consts::TILE_QUAD,  0.0f, 1.0f
     };
 
     unsigned int indices[] {
         0, 1, 2,
         2, 3, 0,
+        
+        4, 5, 6,
+        6, 7, 4,
     };
 
     m_renderer = std::make_unique<Renderer>();
@@ -40,7 +48,7 @@ void Game::init_drawing() {
     layout.push<float>(2);
     layout.push<float>(2);
     m_va->add_buffer(*m_vb, layout);
-    m_ib = std::make_unique<IndexBuffer>(indices, 6);
+    m_ib = std::make_unique<IndexBuffer>(indices, sizeof(indices) / sizeof(int));
 
     m_proj = glm::ortho(0.0f, consts::WIDTH, 0.0f, consts::HEIGHT, -1.0f, 1.0f);
     m_translationA = std::make_unique<glm::vec3>(0, 0, 0);
@@ -66,17 +74,12 @@ void Game::draw() {
     m_texture->bind();
     m_shader->set_uniform_1i("u_texture", 0);
     
-    m_view = glm::translate(glm::mat4(1.0f), glm::vec3(-m_camera.x, -m_camera.y, 0));
+    m_view =
+        glm::scale(glm::mat4(1.0f), glm::vec3(m_camera.zoom, m_camera.zoom, 1.0f)) *
+        glm::translate(glm::mat4(1.0f), glm::vec3(-m_camera.x, -m_camera.y, 0));
 
     {
         m_model = glm::translate(glm::mat4(1.0f), *m_translationA);
-        m_mvp = m_proj * m_view * m_model;
-        m_shader->set_uniform_mat4f("u_mvp", m_mvp);
-        m_renderer->draw(*m_va, *m_ib, *m_shader);
-    }
-    
-    {
-        m_model = glm::translate(glm::mat4(1.0f), *m_translationB);
         m_mvp = m_proj * m_view * m_model;
         m_shader->set_uniform_mat4f("u_mvp", m_mvp);
         m_renderer->draw(*m_va, *m_ib, *m_shader);

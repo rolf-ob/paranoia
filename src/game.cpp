@@ -1,5 +1,6 @@
 #include <iostream>
 #include <stdexcept>
+#include <algorithm>
 
 #include "game.h"
 #include "camera.h"
@@ -12,6 +13,12 @@
 #include "graphics/index_buffer.h"
 #include "constants.h"
 
+void Game::framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+    auto* game = static_cast<Game*>(glfwGetWindowUserPointer(window));
+    if (game)
+        game->resize(width, height);
+}
+
 void Game::resize(int width, int height) {
     if (width == 0 || height == 0)
         return;
@@ -20,10 +27,33 @@ void Game::resize(int width, int height) {
     m_proj = glm::ortho(0.0f, static_cast<float>(width), 0.0f, static_cast<float>(height), -1.0f, 1.0f);
 }
 
-void Game::framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+void Game::scroll_callback(GLFWwindow *window, double x_offset, double y_offset) {
     auto* game = static_cast<Game*>(glfwGetWindowUserPointer(window));
     if (game)
-        game->resize(width, height);
+        game->on_scroll(y_offset);
+}
+
+void Game::on_scroll(double yoffset) {
+    double mouse_x, mouse_y;
+    glfwGetCursorPos(m_window, &mouse_x, &mouse_y);
+
+    int width, height, fb_width, fb_height;
+    glfwGetWindowSize(m_window, &width, &height);
+    glfwGetFramebufferSize(m_window, &fb_width, &fb_height);
+
+    float px = static_cast<float>(mouse_x * fb_width / width);
+    float py = static_cast<float>(fb_height - mouse_y * fb_height / height);
+
+    zoom_at(px, py, static_cast<float>(yoffset));
+}
+
+void Game::zoom_at(float px, float py, float notches) {
+    float old_zoom = m_camera.zoom;
+    float new_zoom = std::clamp(old_zoom * std::pow(1.1f, notches), consts::MIN_ZOOM, consts::MAX_ZOOM);
+
+    m_camera.x += px * (1.0f / old_zoom - 1.0f / new_zoom);
+    m_camera.y += py * (1.0f / old_zoom - 1.0f / new_zoom);
+    m_camera.zoom = new_zoom;
 }
 
 Game::Game() {
@@ -46,7 +76,10 @@ Game::Game() {
     }
     glfwMakeContextCurrent(m_window);
     glfwSetWindowUserPointer(m_window, this);
+
+    glfwSetScrollCallback(m_window, scroll_callback);
     glfwSetFramebufferSizeCallback(m_window, framebuffer_size_callback);
+
     glfwSwapInterval(1);
 
     if (!gladLoadGL()) {

@@ -26,6 +26,10 @@ private:
     static void framebuffer_size_callback(GLFWwindow* window, int width, int height);
     void resize(int width, int height);
 
+    static void scroll_callback(GLFWwindow* window, double x_offset, double y_offset);
+    void on_scroll(double yoffset);
+    void zoom_at(float px, float py, float notches);
+
     void init_drawing();
     void cleanup_drawing();
 

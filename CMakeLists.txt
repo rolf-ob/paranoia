@@ -24,6 +24,8 @@ add_executable(
     src/input.cpp
     src/physics.cpp
     src/drawing.cpp
+
+    src/hex_map.cpp
     
     src/graphics/renderer.cpp
     src/graphics/shader.cpp
