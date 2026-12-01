@@ -15,6 +15,7 @@ public:
     void add_tile(HexCoord coord);
     std::size_t get_count() const;
     void generate(int radius);
+    const std::unordered_map<HexCoord, HexTile, HexCoordHash>& get_tiles() const;
 
 private:
     std::unordered_map<HexCoord, HexTile, HexCoordHash> m_tiles;

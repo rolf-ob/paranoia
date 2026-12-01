@@ -34,3 +34,7 @@ void HexMap::generate(int radius) {
         }
     }
 }
+
+const std::unordered_map<HexCoord, HexTile, HexCoordHash>& HexMap::get_tiles() const {
+    return m_tiles;
+}

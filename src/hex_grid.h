@@ -86,7 +86,7 @@ inline glm::vec2 hex_to_world(HexCoord coord, float size) {
 }
 
 inline std::array<glm::vec2, 4> get_hex_quad(glm::vec2 center, float size) {
-    float half_width = std::sqrt(3.0f) * size / 2.0f;
+    float half_width  = size;
     float half_height = size;
 
     return {

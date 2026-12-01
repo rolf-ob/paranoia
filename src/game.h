@@ -50,9 +50,6 @@ private:
     glm::mat4 m_model;
     glm::mat4 m_mvp;
     Camera m_camera;
-
-    std::unique_ptr<glm::vec3> m_translationA;
-    std::unique_ptr<glm::vec3> m_translationB;
     
     GLFWwindow* m_window = nullptr;
 };
