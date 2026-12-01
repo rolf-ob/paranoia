@@ -15,89 +15,44 @@
 #include "graphics/index_buffer.h"
 
 void Game::init_drawing() {
-    glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
+    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    
-    HexMap map;
-    map.generate(10);
 
-    std::vector<float> vertices;
-    std::vector<unsigned int> indices;
+    m_proj = glm::ortho(0.0f, consts::WIDTH, 0.0f, consts::HEIGHT, -1.0f, 1.0f);
+    m_model = glm::translate(glm::mat4(1.0f), glm::vec3(0, 0, 0));
 
-    vertices.reserve(map.get_count() * 4 * 5);
-    indices.reserve(map.get_count() * 6);
-
-    float size = consts::TILE_SIZE;
-    unsigned int base = 0;
-
-    for (const auto& [coord, tile] : map.get_tiles()) {
-        glm::vec2 center = hex_to_world(coord, size);
-        std::array<TileVertex, 4> quads = get_hex_quad_vertices(center, size, 0.0f);
-
-        for (TileVertex vertex : quads) {
-            vertices.push_back(vertex.position.x);
-            vertices.push_back(vertex.position.y);
-
-            vertices.push_back(vertex.texCoord.x);
-            vertices.push_back(vertex.texCoord.y);
-
-            vertices.push_back(vertex.texture_id);
-        }
-
-        for (int i : {0,1,2, 0,2,3}) {
-            indices.push_back(base + i);
-        }
-        base += 4;
-    }
+    m_vertices.reserve(consts::MAX_BATCH_TILES * consts::VERTICES_PER_TILE * consts::FLOATS_PER_VERTEX);
+    m_indices.reserve(consts::MAX_BATCH_TILES * consts::INDICES_PER_TILE);
 
     m_renderer = std::make_unique<Renderer>();
     m_shader = std::make_unique<Shader>(RES_DIR "shaders/basic.shader");
 
-    int samplers[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+    int samplers[consts::MAX_TEXTURE_SLOTS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
     m_shader->bind();
-    m_shader->set_uniform_1iv("u_textures", 16, samplers);
-
-    m_texture0 = std::make_unique<Texture>(RES_DIR "textures/tile.png");
-    m_texture1 = std::make_unique<Texture>(RES_DIR "textures/tile_dark.png");
-    m_texture0->bind(0);
-    m_texture1->bind(1);
+    m_shader->set_uniform_1iv("u_textures", consts::MAX_TEXTURE_SLOTS, samplers);
+    
+    m_textures[0] = std::make_unique<Texture>(RES_DIR "textures/tile.png");
+    m_textures[1] = std::make_unique<Texture>(RES_DIR "textures/tile_dark.png");
 
     m_va = std::make_unique<VertexArray>();
-    m_vb = std::make_unique<VertexBuffer>(vertices.data(), vertices.size() * sizeof(float));
+    m_vb = std::make_unique<VertexBuffer>(consts::VERTEX_BUFFER_CAPACITY);
     VertexBufferLayout layout;
 
     layout.push<float>(2);
     layout.push<float>(2);
     layout.push<float>(1);
     m_va->add_buffer(*m_vb, layout);
-    m_ib = std::make_unique<IndexBuffer>(indices.data(), indices.size());
-
-    m_proj = glm::ortho(0.0f, consts::WIDTH, 0.0f, consts::HEIGHT, -1.0f, 1.0f);
-    m_model = glm::translate(glm::mat4(1.0f), glm::vec3(0, 0, 0));
+    m_ib = std::make_unique<IndexBuffer>(consts::INDEX_BUFFER_CAPACITY);
 }
 
 void Game::cleanup_drawing() {
     m_renderer.reset();
     m_shader.reset();
 
-    m_texture0.reset();
-    m_texture1.reset();
-    m_texture2.reset();
-    m_texture3.reset();
-    m_texture4.reset();
-    m_texture5.reset();
-    m_texture6.reset();
-    m_texture7.reset();
-    m_texture8.reset();
-    m_texture9.reset();
-    m_texture10.reset();
-    m_texture11.reset();
-    m_texture12.reset();
-    m_texture13.reset();
-    m_texture14.reset();
-    m_texture15.reset();
+    for (unsigned int i = 0; i < consts::MAX_TEXTURE_SLOTS; i++)
+        m_textures[i].reset();
 
     m_va.reset();
     m_vb.reset();
@@ -111,9 +66,13 @@ void Game::draw() {
         glm::scale(glm::mat4(1.0f), glm::vec3(m_camera.zoom, m_camera.zoom, 1.0f)) *
         glm::translate(glm::mat4(1.0f), glm::vec3(-m_camera.x, -m_camera.y, 0));
     m_mvp = m_proj * m_view * m_model;
-    
-    {
-        m_shader->set_uniform_mat4f("u_mvp", m_mvp);
-        m_renderer->draw(*m_va, *m_ib, *m_shader);
+
+    for (const auto& [coord, tile] : m_map.get_tiles()) {
+        glm::vec2 center = hex_to_world(coord, consts::TILE_SIZE);
+        unsigned int texture_id = get_distance(coord, {0, 0}) > 2 ? 1 : 0;
+
+        add_tile(center, m_textures[texture_id].get());
     }
+
+    flush();
 }

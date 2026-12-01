@@ -1,10 +1,12 @@
+#include <cassert>
+
 #include "graphics.h"
 #include "index_buffer.h"
 
-IndexBuffer::IndexBuffer(const unsigned int* data, unsigned int count) : m_count(count) {
+IndexBuffer::IndexBuffer(unsigned int capacity) : m_count(0), m_capacity(capacity) {
     glGenBuffers(1, &m_renderer_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_renderer_id);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, count * sizeof(unsigned int), data, GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, capacity * sizeof(unsigned int), nullptr, GL_DYNAMIC_DRAW);
 }
 
 IndexBuffer::~IndexBuffer() {
@@ -17,4 +19,13 @@ void IndexBuffer::bind() const {
 
 void IndexBuffer::unbind() const {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+}
+
+void IndexBuffer::update(const unsigned int* data, unsigned int count) {
+    assert(count <= m_capacity);
+
+    m_count = count;
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_renderer_id);
+    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, count * sizeof(unsigned int), data);
 }

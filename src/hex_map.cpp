@@ -1,5 +1,6 @@
 #include <iostream>
 
+#include "game.h"
 #include "hex_map.h"
 
 HexTile* HexMap::get_tile(HexCoord coord) {

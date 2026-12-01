@@ -18,6 +18,7 @@ public:
     void bind(unsigned int slot = 0) const;
     void unbind() const;
 
+    inline unsigned int get_renderer_id() const {return m_renderer_id;}
     inline int get_width() const {return m_width;}
     inline int get_height() const {return m_height;}
 };

@@ -89,12 +89,85 @@ Game::Game() {
         throw std::runtime_error("Failed to initialize GLAD");
     }
 
+    m_map.generate(10);
+
     init_drawing();
 }
 
 Game::~Game() {
     cleanup_drawing();
     glfwTerminate();
+}
+
+unsigned int Game::get_texture_slot(const Texture* texture) {
+    unsigned int id = texture->get_renderer_id();
+
+    auto iter = std::find_if(
+        m_batch_textures.begin(),
+        m_batch_textures.end(),
+        [id](const Texture* t) {
+            return t->get_renderer_id() == id;
+        }
+    );
+    if (iter != m_batch_textures.end())
+        return static_cast<unsigned int>(iter - m_batch_textures.begin());
+    
+    if (m_batch_textures.size() >= consts::MAX_TEXTURE_SLOTS) {
+        flush();
+    }
+
+    auto new_slot = static_cast<unsigned int>(m_batch_textures.size());
+    
+    m_batch_textures.push_back(texture);
+    texture->bind(new_slot);
+    
+    return new_slot;
+}
+
+void Game::add_tile(glm::vec2 center, const Texture* texture) {
+    if (m_vertex_count + consts::VERTICES_PER_TILE > consts::MAX_BATCH_TILES * consts::VERTICES_PER_TILE)
+        flush();
+
+    unsigned int texture_slot = (get_texture_slot(texture));
+    auto quad = get_hex_quad_vertices(center, consts::TILE_SIZE, static_cast<float>(texture_slot));
+
+    for (const TileVertex& vertex : quad) {
+        m_vertices.push_back(vertex.position.x);
+        m_vertices.push_back(vertex.position.y);
+
+        m_vertices.push_back(vertex.texCoord.x);
+        m_vertices.push_back(vertex.texCoord.y);
+
+        m_vertices.push_back(vertex.texture_id);
+    }
+
+    for (int i : {0,1,2, 0,2,3}) {
+        m_indices.push_back(m_vertex_count + i);
+    }
+    m_vertex_count += consts::VERTICES_PER_TILE;
+}
+
+void Game::flush() {
+    if (m_vertices.empty())
+        return;
+
+    m_va->bind();
+    m_vb->update(m_vertices.data(), static_cast<unsigned int>(m_vertices.size() * sizeof(float)));
+    m_ib->update(m_indices.data(), static_cast<unsigned int>(m_indices.size()));
+
+    for (unsigned int i = 0; i < m_batch_textures.size(); i++) {
+        m_batch_textures[i]->bind(i);
+    }
+
+    m_shader->bind();
+    m_shader->set_uniform_mat4f("u_mvp", m_mvp);
+
+    m_renderer->draw(*m_va, *m_ib, *m_shader);
+
+    m_vertices.clear();
+    m_indices.clear();
+    m_batch_textures.clear();
+    m_vertex_count = 0;
 }
 
 void Game::run() {
