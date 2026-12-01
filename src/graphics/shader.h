@@ -30,6 +30,7 @@ public:
     void set_uniform_3f(const std::string& name, glm::vec3 value);
     void set_uniform_4f(const std::string& name, glm::vec4 value);
     void set_uniform_mat4f(const std::string& name, glm::mat4& matrix);
+    void set_uniform_1iv(const std::string& name, int count, int* values);
 
 private:
     ShaderProgramSource parse_shader(const std::string& filepath);

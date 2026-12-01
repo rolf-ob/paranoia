@@ -39,7 +39,23 @@ private:
 
     std::unique_ptr<Renderer> m_renderer;
     std::unique_ptr<Shader> m_shader;
-    std::unique_ptr<Texture> m_texture;
+
+    std::unique_ptr<Texture> m_texture0;
+    std::unique_ptr<Texture> m_texture1;
+    std::unique_ptr<Texture> m_texture2;
+    std::unique_ptr<Texture> m_texture3;
+    std::unique_ptr<Texture> m_texture4;
+    std::unique_ptr<Texture> m_texture5;
+    std::unique_ptr<Texture> m_texture6;
+    std::unique_ptr<Texture> m_texture7;
+    std::unique_ptr<Texture> m_texture8;
+    std::unique_ptr<Texture> m_texture9;
+    std::unique_ptr<Texture> m_texture10;
+    std::unique_ptr<Texture> m_texture11;
+    std::unique_ptr<Texture> m_texture12;
+    std::unique_ptr<Texture> m_texture13;
+    std::unique_ptr<Texture> m_texture14;
+    std::unique_ptr<Texture> m_texture15;
 
     std::unique_ptr<VertexArray> m_va;
     std::unique_ptr<VertexBuffer> m_vb;

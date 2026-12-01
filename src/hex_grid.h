@@ -10,6 +10,12 @@ struct HexCoord {
     int r;
 };
 
+struct TileVertex {
+    glm::vec2 position;
+    glm::vec2 texCoord;
+    float texture_id;
+};
+
 struct HexCoordHash {
     std::size_t operator()(const HexCoord& coord) const {
         std::size_t hash1 = std::hash<int>{}(coord.q);
@@ -17,11 +23,6 @@ struct HexCoordHash {
 
         return hash1 ^ (hash2 << 1);
     }
-};
-
-struct TileVertex {
-    glm::vec2 position;
-    glm::vec2 texCoord;
 };
 
 enum class HexDirection {
@@ -86,7 +87,7 @@ inline glm::vec2 hex_to_world(HexCoord coord, float size) {
 }
 
 inline std::array<glm::vec2, 4> get_hex_quad(glm::vec2 center, float size) {
-    float half_width  = size;
+    float half_width  = sqrt(3.0f) * size / 2.0f;
     float half_height = size;
 
     return {
@@ -97,13 +98,13 @@ inline std::array<glm::vec2, 4> get_hex_quad(glm::vec2 center, float size) {
     };
 }
 
-inline std::array<TileVertex, 4> get_hex_quad_vertices(glm::vec2 center, float size) {
+inline std::array<TileVertex, 4> get_hex_quad_vertices(glm::vec2 center, float size, float texture_id) {
     auto hex_quad = get_hex_quad(center, size);
 
     return {
-        TileVertex{hex_quad[0], glm::vec2(0.0f, 0.0f)},
-        TileVertex{hex_quad[1], glm::vec2(1.0f, 0.0f)},
-        TileVertex{hex_quad[2], glm::vec2(1.0f, 1.0f)},
-        TileVertex{hex_quad[3], glm::vec2(0.0f, 1.0f)}
+        TileVertex{hex_quad[0], glm::vec2(0.0f, 0.0f), texture_id},
+        TileVertex{hex_quad[1], glm::vec2(1.0f, 0.0f), texture_id},
+        TileVertex{hex_quad[2], glm::vec2(1.0f, 1.0f), texture_id},
+        TileVertex{hex_quad[3], glm::vec2(0.0f, 1.0f), texture_id}
     };
 }

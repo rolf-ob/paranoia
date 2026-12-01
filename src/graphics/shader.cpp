@@ -116,6 +116,10 @@ void Shader::set_uniform_mat4f(const std::string &name, glm::mat4& matrix) {
     glUniformMatrix4fv(get_uniform_location(name), 1, GL_FALSE, &matrix[0][0]);
 }
 
+void Shader::set_uniform_1iv(const std::string &name, int count, int* values) {
+    glUniform1iv(get_uniform_location(name), count, values);
+}
+
 int Shader::get_uniform_location(const std::string& name) {
     if (m_uniform_location_cache.find(name) != m_uniform_location_cache.end())
         return m_uniform_location_cache[name];
