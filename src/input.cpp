@@ -9,12 +9,12 @@ void Game::handle_input() {
         glfwSetWindowShouldClose(m_window, true);
     
     if (glfwGetKey(m_window, GLFW_KEY_A) == GLFW_PRESS)
-        m_camera.x -= consts::CAMERA_SPEED / m_camera.zoom;
+        m_camera.x -= consts::CAMERA_SPEED / m_camera.zoom * m_delta_time_seconds;
     if (glfwGetKey(m_window, GLFW_KEY_D) == GLFW_PRESS)
-        m_camera.x += consts::CAMERA_SPEED / m_camera.zoom;
+        m_camera.x += consts::CAMERA_SPEED / m_camera.zoom * m_delta_time_seconds;
     
     if (glfwGetKey(m_window, GLFW_KEY_S) == GLFW_PRESS)
-        m_camera.y -= consts::CAMERA_SPEED / m_camera.zoom;
+        m_camera.y -= consts::CAMERA_SPEED / m_camera.zoom * m_delta_time_seconds;
     if (glfwGetKey(m_window, GLFW_KEY_W) == GLFW_PRESS)
-        m_camera.y += consts::CAMERA_SPEED / m_camera.zoom;
+        m_camera.y += consts::CAMERA_SPEED / m_camera.zoom * m_delta_time_seconds;
 }

@@ -20,7 +20,7 @@ void Game::init_drawing() {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    m_proj = glm::ortho(0.0f, consts::WIDTH, 0.0f, consts::HEIGHT, -1.0f, 1.0f);
+    m_proj = glm::ortho(-m_width / 2, m_width / 2, -m_height / 2, m_height / 2, -1.0f, 1.0f);
     m_model = glm::translate(glm::mat4(1.0f), glm::vec3(0, 0, 0));
 
     m_vertices.reserve(consts::MAX_BATCH_TILES * consts::VERTICES_PER_TILE * consts::FLOATS_PER_VERTEX);
@@ -67,11 +67,18 @@ void Game::draw() {
         glm::translate(glm::mat4(1.0f), glm::vec3(-m_camera.x, -m_camera.y, 0));
     m_mvp = m_proj * m_view * m_model;
 
+    float view_left   = m_camera.x - m_width  / 2 / m_camera.zoom;
+    float view_right  = m_camera.x + m_width  / 2 / m_camera.zoom;
+    float view_bottom = m_camera.y - m_height / 2 / m_camera.zoom;
+    float view_top    = m_camera.y + m_height / 2 / m_camera.zoom;
+
     for (const auto& [coord, tile] : m_map.get_tiles()) {
         glm::vec2 center = hex_to_world(coord, consts::TILE_SIZE);
-        unsigned int texture_id = get_distance(coord, {0, 0}) > 2 ? 1 : 0;
 
-        add_tile(center, m_textures[texture_id].get());
+        if (is_tile_visible(center, view_left, view_right, view_bottom, view_top)) {
+            unsigned int texture_id = get_distance(coord, {0, 0}) > 2 ? 1 : 0;
+            add_tile(center, m_textures[texture_id].get());
+        }
     }
 
     flush();

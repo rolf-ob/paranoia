@@ -26,7 +26,9 @@ void Game::resize(int width, int height) {
         return;
     
     glViewport(0, 0, width, height);
-    m_proj = glm::ortho(0.0f, static_cast<float>(width), 0.0f, static_cast<float>(height), -1.0f, 1.0f);
+    m_width = static_cast<float>(width);
+    m_height = static_cast<float>(height);
+    m_proj = glm::ortho(-m_width / 2, m_width / 2, -m_height / 2, m_height / 2, -1.0f, 1.0f);
 }
 
 void Game::scroll_callback(GLFWwindow *window, double x_offset, double y_offset) {
@@ -39,12 +41,11 @@ void Game::on_scroll(double yoffset) {
     double mouse_x, mouse_y;
     glfwGetCursorPos(m_window, &mouse_x, &mouse_y);
 
-    int width, height, fb_width, fb_height;
-    glfwGetWindowSize(m_window, &width, &height);
+    int fb_width, fb_height;
     glfwGetFramebufferSize(m_window, &fb_width, &fb_height);
 
-    float px = static_cast<float>(mouse_x * fb_width / width);
-    float py = static_cast<float>(fb_height - mouse_y * fb_height / height);
+    float px = static_cast<float>(mouse_x * fb_width / m_width - m_width / 2);
+    float py = static_cast<float>(fb_height - mouse_y * fb_height / m_height - m_height / 2);
 
     zoom_at(px, py, static_cast<float>(yoffset));
 }
@@ -89,7 +90,7 @@ Game::Game() {
         throw std::runtime_error("Failed to initialize GLAD");
     }
 
-    m_map.generate(10);
+    m_map.generate(40);
 
     init_drawing();
 }
@@ -147,6 +148,23 @@ void Game::add_tile(glm::vec2 center, const Texture* texture) {
     m_vertex_count += consts::VERTICES_PER_TILE;
 }
 
+bool Game::is_tile_visible(glm::vec2 center, float view_left, float view_right, float view_bottom, float view_top) {
+    float half_width = glm::sqrt(3.0f) * consts::TILE_SIZE / 2.0f;
+    float half_height = consts::TILE_SIZE;
+
+    float tile_left   = center.x - half_width;
+    float tile_right  = center.x + half_width;
+    float tile_bottom = center.y - half_height;
+    float tile_top    = center.y + half_height;
+
+    return !(
+        tile_right  <= view_left   ||
+        tile_left   >= view_right  ||
+        tile_top    <= view_bottom ||
+        tile_bottom >= view_top
+    );
+}
+
 void Game::flush() {
     if (m_vertices.empty())
         return;
@@ -171,7 +189,13 @@ void Game::flush() {
 }
 
 void Game::run() {
+    m_last_frame = glfwGetTime();
+
     while (!glfwWindowShouldClose(m_window)) {
+        double current_frame = glfwGetTime();
+        m_delta_time_seconds = std::min(static_cast<float>(current_frame - m_last_frame), 0.1f);;
+        m_last_frame = current_frame;
+
         glfwPollEvents();
         
         handle_input();

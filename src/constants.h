@@ -19,9 +19,9 @@ namespace consts {
     constexpr unsigned int INDEX_BUFFER_CAPACITY =
         MAX_BATCH_TILES * INDICES_PER_TILE;
 
-    constexpr float MIN_ZOOM = 0.5f;
+    constexpr float MIN_ZOOM = 0.2f;
     constexpr float MAX_ZOOM = 5.0f;
-    constexpr float CAMERA_SPEED = 20.0f;
+    constexpr float CAMERA_SPEED = 2000.0f;
 
     constexpr float TILE_SIZE = 40.0f;
 }

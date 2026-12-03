@@ -39,16 +39,21 @@ private:
 
     unsigned int get_texture_slot(const Texture* texture);
     void add_tile(glm::vec2 center, const Texture* texture);
+    bool is_tile_visible(glm::vec2 center, float view_left, float view_right, float view_bottom, float view_top);
     void flush();
 
     void handle_input();
     void update();
     void draw();
 
+    GLFWwindow* m_window = nullptr;
+    float m_width = consts::WIDTH;
+    float m_height = consts::HEIGHT;
+    Camera m_camera;
+    float m_delta_time_seconds = 0.0f;
+    double m_last_frame = 0.0;
     HexMap m_map;
     std::vector<const Texture*> m_batch_textures;
-    Camera m_camera;
-    GLFWwindow* m_window = nullptr;
 
     std::unique_ptr<Renderer> m_renderer;
     std::unique_ptr<Shader> m_shader;
