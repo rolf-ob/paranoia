@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
@@ -37,6 +38,7 @@ private:
     void init_drawing();
     void cleanup_drawing();
 
+    glm::vec2 get_mouse_world_position();
     unsigned int get_texture_slot(const Texture* texture);
     void add_tile(glm::vec2 center, const Texture* texture);
     bool is_tile_visible(glm::vec2 center, float view_left, float view_right, float view_bottom, float view_top);
@@ -47,13 +49,18 @@ private:
     void draw();
 
     GLFWwindow* m_window = nullptr;
-    float m_width = consts::WIDTH;
-    float m_height = consts::HEIGHT;
+    int m_w_width  = consts::WIDTH;
+    int m_w_height = consts::HEIGHT;
+    int m_fb_width;
+    int m_fb_height;
+
     Camera m_camera;
     float m_delta_time_seconds = 0.0f;
     double m_last_frame = 0.0;
+
     HexMap m_map;
     std::vector<const Texture*> m_batch_textures;
+    std::optional<HexCoord> m_hovered_tile;
 
     std::unique_ptr<Renderer> m_renderer;
     std::unique_ptr<Shader> m_shader;

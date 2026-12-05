@@ -20,7 +20,13 @@ void Game::init_drawing() {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    m_proj = glm::ortho(-m_width / 2, m_width / 2, -m_height / 2, m_height / 2, -1.0f, 1.0f);
+    float fbw = static_cast<float>(m_fb_width);
+    float fbh = static_cast<float>(m_fb_height);
+    m_proj = glm::ortho(
+        -fbw / 2, fbw / 2,
+        -fbh / 2, fbh / 2,
+        -1.0f, 1.0f
+    );
     m_model = glm::translate(glm::mat4(1.0f), glm::vec3(0, 0, 0));
 
     m_vertices.reserve(consts::MAX_BATCH_TILES * consts::VERTICES_PER_TILE * consts::FLOATS_PER_VERTEX);
@@ -35,6 +41,8 @@ void Game::init_drawing() {
     
     m_textures[0] = std::make_unique<Texture>(RES_DIR "textures/tile.png");
     m_textures[1] = std::make_unique<Texture>(RES_DIR "textures/tile_dark.png");
+    m_textures[2] = std::make_unique<Texture>(RES_DIR "textures/tile_hovered.png");
+    m_textures[3] = std::make_unique<Texture>(RES_DIR "textures/tile_dark_hovered.png");
 
     m_va = std::make_unique<VertexArray>();
     m_vb = std::make_unique<VertexBuffer>(consts::VERTEX_BUFFER_CAPACITY);
@@ -67,16 +75,23 @@ void Game::draw() {
         glm::translate(glm::mat4(1.0f), glm::vec3(-m_camera.x, -m_camera.y, 0));
     m_mvp = m_proj * m_view * m_model;
 
-    float view_left   = m_camera.x - m_width  / 2 / m_camera.zoom;
-    float view_right  = m_camera.x + m_width  / 2 / m_camera.zoom;
-    float view_bottom = m_camera.y - m_height / 2 / m_camera.zoom;
-    float view_top    = m_camera.y + m_height / 2 / m_camera.zoom;
+    float view_left   = m_camera.x - m_fb_width  / 2 / m_camera.zoom;
+    float view_right  = m_camera.x + m_fb_width  / 2 / m_camera.zoom;
+    float view_bottom = m_camera.y - m_fb_height / 2 / m_camera.zoom;
+    float view_top    = m_camera.y + m_fb_height / 2 / m_camera.zoom;
 
     for (const auto& [coord, tile] : m_map.get_tiles()) {
         glm::vec2 center = hex_to_world(coord, consts::TILE_SIZE);
 
         if (is_tile_visible(center, view_left, view_right, view_bottom, view_top)) {
-            unsigned int texture_id = get_distance(coord, {0, 0}) > 2 ? 1 : 0;
+            unsigned int texture_id;
+
+            if (!(m_hovered_tile.has_value() && *m_hovered_tile == coord)) {
+                texture_id = get_distance(coord, {0, 0}) <= 2 ? 0 : 1;
+            } else {
+                texture_id = get_distance(coord, {0, 0}) <= 2 ? 2 : 3;
+            };
+
             add_tile(center, m_textures[texture_id].get());
         }
     }

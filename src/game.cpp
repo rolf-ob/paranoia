@@ -25,10 +25,19 @@ void Game::resize(int width, int height) {
     if (width == 0 || height == 0)
         return;
     
-    glViewport(0, 0, width, height);
-    m_width = static_cast<float>(width);
-    m_height = static_cast<float>(height);
-    m_proj = glm::ortho(-m_width / 2, m_width / 2, -m_height / 2, m_height / 2, -1.0f, 1.0f);
+    m_fb_width  = width;
+    m_fb_height = height;
+    glViewport(0, 0, m_fb_width, m_fb_height);
+
+    float fbw = static_cast<float>(m_fb_width);
+    float fbh = static_cast<float>(m_fb_height);
+    m_proj = glm::ortho(
+        -fbw / 2, fbw / 2,
+        -fbh / 2, fbh / 2,
+        -1.0f, 1.0f
+    );
+
+    glfwGetWindowSize(m_window, &m_w_width, &m_w_height);
 }
 
 void Game::scroll_callback(GLFWwindow *window, double x_offset, double y_offset) {
@@ -37,25 +46,25 @@ void Game::scroll_callback(GLFWwindow *window, double x_offset, double y_offset)
         game->on_scroll(y_offset);
 }
 
-void Game::on_scroll(double yoffset) {
+void Game::on_scroll(double y_offset) {
     double mouse_x, mouse_y;
     glfwGetCursorPos(m_window, &mouse_x, &mouse_y);
 
-    int fb_width, fb_height;
-    glfwGetFramebufferSize(m_window, &fb_width, &fb_height);
+    glm::vec2 mouse = {
+         mouse_x * m_fb_width  / m_w_width  - m_fb_width  / 2,
+        -mouse_y * m_fb_height / m_w_height + m_fb_height / 2
+    };
 
-    float px = static_cast<float>(mouse_x * fb_width / m_width - m_width / 2);
-    float py = static_cast<float>(fb_height - mouse_y * fb_height / m_height - m_height / 2);
-
-    zoom_at(px, py, static_cast<float>(yoffset));
+    zoom_at(mouse.x, mouse.y, static_cast<float>(y_offset));
 }
 
 void Game::zoom_at(float px, float py, float notches) {
     float old_zoom = m_camera.zoom;
     float new_zoom = std::clamp(old_zoom * std::pow(1.1f, notches), consts::MIN_ZOOM, consts::MAX_ZOOM);
 
-    m_camera.x += px * (1.0f / old_zoom - 1.0f / new_zoom);
-    m_camera.y += py * (1.0f / old_zoom - 1.0f / new_zoom);
+    float zoom_multiplier = 1.0f / old_zoom - 1.0f / new_zoom;
+    m_camera.x += px * zoom_multiplier;
+    m_camera.y += py * zoom_multiplier;
     m_camera.zoom = new_zoom;
 }
 
@@ -79,6 +88,7 @@ Game::Game() {
     }
     glfwMakeContextCurrent(m_window);
     glfwSetWindowUserPointer(m_window, this);
+    glfwGetFramebufferSize(m_window, &m_fb_width, &m_fb_height);
 
     glfwSetScrollCallback(m_window, scroll_callback);
     glfwSetFramebufferSizeCallback(m_window, framebuffer_size_callback);
@@ -98,6 +108,22 @@ Game::Game() {
 Game::~Game() {
     cleanup_drawing();
     glfwTerminate();
+}
+
+glm::vec2 Game::get_mouse_world_position() {
+    double mouse_x, mouse_y;
+    glfwGetCursorPos(m_window, &mouse_x, &mouse_y);
+
+    int fbx =  mouse_x * m_fb_width  / m_w_width;
+    int fby = -mouse_y * m_fb_height / m_w_height;
+
+    int screen_x = fbx - m_fb_width  / 2;
+    int screen_y = fby + m_fb_height / 2;
+
+    return {
+        screen_x / m_camera.zoom + m_camera.x,
+        screen_y / m_camera.zoom + m_camera.y
+    };
 }
 
 unsigned int Game::get_texture_slot(const Texture* texture) {

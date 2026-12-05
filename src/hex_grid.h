@@ -77,6 +77,10 @@ inline bool operator==(const HexCoord& a, const HexCoord& b) {
     return a.q == b.q && a.r == b.r;
 }
 
+inline bool operator!=(const HexCoord& a, const HexCoord& b) {
+    return !(a.q == b.q && a.r == b.r);
+}
+
 inline glm::vec2 hex_to_world(HexCoord coord, float size) {
     glm::vec2 world;
 
@@ -84,6 +88,29 @@ inline glm::vec2 hex_to_world(HexCoord coord, float size) {
     world.y = (3.0f / 2.0f) * size * coord.r;
 
     return world;
+}
+
+inline HexCoord world_to_hex(glm::vec2 world, float size) { //!
+    float q = (sqrt(3.0f) / 3.0f * world.x - 1.0f / 3.0f * world.y) / size;
+    float r = (2.0f / 3.0f * world.y) / size;
+    float s = -q - r;
+
+    int rounded_q = static_cast<int>(std::round(q));
+    int rounded_r = static_cast<int>(std::round(r));
+    int rounded_s = static_cast<int>(std::round(s));
+
+    float q_diff = std::abs(rounded_q - q);
+    float r_diff = std::abs(rounded_r - r);
+    float s_diff = std::abs(rounded_s - s);
+
+    if (q_diff > r_diff && q_diff > s_diff) {
+        rounded_q = -rounded_r - rounded_s;
+    }
+    else if (r_diff > s_diff) {
+        rounded_r = -rounded_q - rounded_s;
+    }
+
+    return {rounded_q, rounded_r};
 }
 
 inline std::array<glm::vec2, 4> get_hex_quad(glm::vec2 center, float size) {

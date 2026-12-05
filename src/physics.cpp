@@ -1,7 +1,18 @@
+#include <iostream>
+
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 
 #include "game.h"
 #include "constants.h"
 
-void Game::update() {}
+void Game::update() {
+    glm::vec2 mouse_world = get_mouse_world_position();
+    HexCoord coord = world_to_hex(mouse_world, consts::TILE_SIZE);
+
+    if (m_map.has_tile(coord)) {
+        m_hovered_tile = coord;
+    } else {
+        m_hovered_tile.reset();
+    }
+}
