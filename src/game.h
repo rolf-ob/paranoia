@@ -34,6 +34,8 @@ private:
     static void scroll_callback(GLFWwindow* window, double x_offset, double y_offset);
     void on_scroll(double yoffset);
     void zoom_at(float px, float py, float notches);
+    static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods);
+    void on_mouse(int button, int action, int mods);
 
     void init_drawing();
     void cleanup_drawing();
@@ -61,6 +63,7 @@ private:
     HexMap m_map;
     std::vector<const Texture*> m_batch_textures;
     std::optional<HexCoord> m_hovered_tile;
+    std::optional<HexCoord> m_selected_tile;
 
     std::unique_ptr<Renderer> m_renderer;
     std::unique_ptr<Shader> m_shader;

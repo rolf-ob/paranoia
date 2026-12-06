@@ -43,6 +43,8 @@ void Game::init_drawing() {
     m_textures[1] = std::make_unique<Texture>(RES_DIR "textures/tile_dark.png");
     m_textures[2] = std::make_unique<Texture>(RES_DIR "textures/tile_hovered.png");
     m_textures[3] = std::make_unique<Texture>(RES_DIR "textures/tile_dark_hovered.png");
+    m_textures[4] = std::make_unique<Texture>(RES_DIR "textures/tile_selected.png");
+    m_textures[5] = std::make_unique<Texture>(RES_DIR "textures/tile_dark_selected.png");
 
     m_va = std::make_unique<VertexArray>();
     m_vb = std::make_unique<VertexBuffer>(consts::VERTEX_BUFFER_CAPACITY);
@@ -86,10 +88,12 @@ void Game::draw() {
         if (is_tile_visible(center, view_left, view_right, view_bottom, view_top)) {
             unsigned int texture_id;
 
-            if (!(m_hovered_tile.has_value() && *m_hovered_tile == coord)) {
-                texture_id = get_distance(coord, {0, 0}) <= 2 ? 0 : 1;
-            } else {
+            if (m_selected_tile.has_value() && *m_selected_tile == coord) {
+                texture_id = get_distance(coord, {0, 0}) <= 2 ? 4 : 5;
+            } else if (m_hovered_tile.has_value() && *m_hovered_tile == coord) {
                 texture_id = get_distance(coord, {0, 0}) <= 2 ? 2 : 3;
+            } else {
+                texture_id = get_distance(coord, {0, 0}) <= 2 ? 0 : 1;
             };
 
             add_tile(center, m_textures[texture_id].get());

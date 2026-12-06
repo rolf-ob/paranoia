@@ -51,6 +51,14 @@ void main()
             tex_color = texture(u_textures[3], v_tex_coord);
             break;
 
+        case 4:
+            tex_color = texture(u_textures[4], v_tex_coord);
+            break;
+
+        case 5:
+            tex_color = texture(u_textures[5], v_tex_coord);
+            break;
+
         default:
             tex_color = vec4(1.0, 0.0, 1.0, 1.0);
             break;

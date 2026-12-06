@@ -1,6 +1,6 @@
 #include <iostream>
-#include <stdexcept>
 #include <algorithm>
+#include <stdexcept>
 
 #include "game.h"
 #include "camera.h"
@@ -40,34 +40,6 @@ void Game::resize(int width, int height) {
     glfwGetWindowSize(m_window, &m_w_width, &m_w_height);
 }
 
-void Game::scroll_callback(GLFWwindow *window, double x_offset, double y_offset) {
-    auto* game = static_cast<Game*>(glfwGetWindowUserPointer(window));
-    if (game)
-        game->on_scroll(y_offset);
-}
-
-void Game::on_scroll(double y_offset) {
-    double mouse_x, mouse_y;
-    glfwGetCursorPos(m_window, &mouse_x, &mouse_y);
-
-    glm::vec2 mouse = {
-         mouse_x * m_fb_width  / m_w_width  - m_fb_width  / 2,
-        -mouse_y * m_fb_height / m_w_height + m_fb_height / 2
-    };
-
-    zoom_at(mouse.x, mouse.y, static_cast<float>(y_offset));
-}
-
-void Game::zoom_at(float px, float py, float notches) {
-    float old_zoom = m_camera.zoom;
-    float new_zoom = std::clamp(old_zoom * std::pow(1.1f, notches), consts::MIN_ZOOM, consts::MAX_ZOOM);
-
-    float zoom_multiplier = 1.0f / old_zoom - 1.0f / new_zoom;
-    m_camera.x += px * zoom_multiplier;
-    m_camera.y += py * zoom_multiplier;
-    m_camera.zoom = new_zoom;
-}
-
 Game::Game() {
     if (!glfwInit()) {
         throw std::runtime_error("Failed to initialize GLFW");
@@ -90,8 +62,9 @@ Game::Game() {
     glfwSetWindowUserPointer(m_window, this);
     glfwGetFramebufferSize(m_window, &m_fb_width, &m_fb_height);
 
-    glfwSetScrollCallback(m_window, scroll_callback);
     glfwSetFramebufferSizeCallback(m_window, framebuffer_size_callback);
+    glfwSetScrollCallback(m_window, scroll_callback);
+    glfwSetMouseButtonCallback(m_window, mouse_button_callback);
 
     glfwSwapInterval(1);
 
