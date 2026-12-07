@@ -56,11 +56,9 @@ void Game::mouse_button_callback(GLFWwindow* window, int button, int action, int
 }
 
 void Game::on_mouse(int button, int action, int mods) {
-    if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
-        if (m_hovered_tile.has_value() && (!m_selected_tile.has_value() || *m_hovered_tile != *m_selected_tile)) {
-            m_selected_tile.emplace(*m_hovered_tile);
-        } else if (m_selected_tile.has_value()) {
-            m_selected_tile.reset();
-        }
-    }
+    if (button != GLFW_MOUSE_BUTTON_LEFT || action != GLFW_PRESS)
+        return;
+    
+    SelectTileAction select_action{m_hovered_tile};
+    handle_action(select_action);
 }

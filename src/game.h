@@ -6,7 +6,8 @@
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 
-#include "hex_map.h"
+#include "game_state.h"
+#include "actions.h"
 #include "camera.h"
 #include "constants.h"
 
@@ -28,6 +29,8 @@ public:
     void run();
 
 private:
+    GameState m_state;
+
     static void framebuffer_size_callback(GLFWwindow* window, int width, int height);
     void resize(int width, int height);
 
@@ -49,6 +52,7 @@ private:
     void handle_input();
     void update();
     void draw();
+    void handle_action(const SelectTileAction& action);
 
     GLFWwindow* m_window = nullptr;
     int m_w_width  = consts::WIDTH;
@@ -60,7 +64,6 @@ private:
     float m_delta_time_seconds = 0.0f;
     double m_last_frame = 0.0;
 
-    HexMap m_map;
     std::vector<const Texture*> m_batch_textures;
     std::optional<HexCoord> m_hovered_tile;
     std::optional<HexCoord> m_selected_tile;

@@ -26,6 +26,7 @@ add_executable(
     src/drawing.cpp
 
     src/hex_map.cpp
+    src/action_handling.cpp
     
     src/graphics/renderer.cpp
     src/graphics/shader.cpp

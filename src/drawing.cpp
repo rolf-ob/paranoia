@@ -82,7 +82,7 @@ void Game::draw() {
     float view_bottom = m_camera.y - m_fb_height / 2 / m_camera.zoom;
     float view_top    = m_camera.y + m_fb_height / 2 / m_camera.zoom;
 
-    for (const auto& [coord, tile] : m_map.get_tiles()) {
+    for (const auto& [coord, tile] : m_state.map.get_tiles()) {
         glm::vec2 center = hex_to_world(coord, consts::TILE_SIZE);
 
         if (is_tile_visible(center, view_left, view_right, view_bottom, view_top)) {
