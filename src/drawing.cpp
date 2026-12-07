@@ -89,13 +89,15 @@ void Game::draw() {
             unsigned int texture_id;
 
             if (m_selected_tile.has_value() && *m_selected_tile == coord) {
-                texture_id = get_distance(coord, {0, 0}) <= 2 ? 4 : 5;
-            } else if (m_hovered_tile.has_value() && *m_hovered_tile == coord) {
-                texture_id = get_distance(coord, {0, 0}) <= 2 ? 2 : 3;
-            } else {
-                texture_id = get_distance(coord, {0, 0}) <= 2 ? 0 : 1;
+                texture_id = get_distance(coord, {0, 0}) <= 2 ? TILE_SELECTED   :TILE_DARK_SELECTED;
+            }
+            else if (m_hovered_tile.has_value() && *m_hovered_tile == coord) {
+                texture_id = get_distance(coord, {0, 0}) <= 2 ? TILE_HOVERED    :TILE_DARK_HOVERED;
+            }
+            else {
+                texture_id = get_distance(coord, {0, 0}) <= 2 ? TILE            :TILE_DARK;
             };
-
+            
             add_tile(center, m_textures[texture_id].get());
         }
     }

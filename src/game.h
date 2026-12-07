@@ -29,7 +29,14 @@ public:
     void run();
 
 private:
-    GameState m_state;
+    enum TileIds {
+        TILE,
+        TILE_DARK,
+        TILE_HOVERED,
+        TILE_DARK_HOVERED,
+        TILE_SELECTED,
+        TILE_DARK_SELECTED
+    };
 
     static void framebuffer_size_callback(GLFWwindow* window, int width, int height);
     void resize(int width, int height);
@@ -52,8 +59,11 @@ private:
     void handle_input();
     void update();
     void draw();
-    void handle_action(const SelectTileAction& action);
 
+    template<typename Action>
+    void handle_action(const Action& action);
+
+    GameState m_state;
     GLFWwindow* m_window = nullptr;
     int m_w_width  = consts::WIDTH;
     int m_w_height = consts::HEIGHT;
