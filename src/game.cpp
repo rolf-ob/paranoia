@@ -76,7 +76,7 @@ Game::Game()
         throw std::runtime_error("Failed to initialize GLAD");
     }
 
-    m_state.map.generate(40);
+    m_state.map.generate(10);
     m_state.players.emplace(0, Player(0, HexCoord{0, 0}));
 
     init_drawing();

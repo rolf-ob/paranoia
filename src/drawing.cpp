@@ -86,6 +86,11 @@ void Game::draw()
     float view_bottom = m_camera.y - m_fb_height / 2 / m_camera.zoom;
     float view_top    = m_camera.y + m_fb_height / 2 / m_camera.zoom;
 
+    HexCoord player_pos{0, 0};
+    auto iter = m_state.players.find(0);
+    if (iter != m_state.players.end())
+        player_pos = iter->second.get_position();
+
     for (const auto& [coord, tile] : m_state.map.get_tiles())
     {
         glm::vec2 center = hex_to_world(coord, consts::TILE_SIZE);
@@ -95,13 +100,13 @@ void Game::draw()
             unsigned int texture_id;
 
             if (m_selected_tile.has_value() && *m_selected_tile == coord) {
-                texture_id = get_distance(coord, {0, 0}) <= 2 ? TILE_SELECTED   :TILE_DARK_SELECTED;
+                texture_id = get_distance(coord, player_pos) <= 2 ? TILE_SELECTED   :TILE_DARK_SELECTED;
             }
             else if (m_hovered_tile.has_value() && *m_hovered_tile == coord) {
-                texture_id = get_distance(coord, {0, 0}) <= 2 ? TILE_HOVERED    :TILE_DARK_HOVERED;
+                texture_id = get_distance(coord, player_pos) <= 2 ? TILE_HOVERED    :TILE_DARK_HOVERED;
             }
             else {
-                texture_id = get_distance(coord, {0, 0}) <= 2 ? TILE            :TILE_DARK;
+                texture_id = get_distance(coord, player_pos) <= 2 ? TILE            :TILE_DARK;
             };
 
             add_tile(center, m_textures[texture_id].get());
