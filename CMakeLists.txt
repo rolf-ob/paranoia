@@ -14,7 +14,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(glfw)
 
 add_executable(
-    OpenGL
+    Paranoia
     
     include/glad.c
     include/stb_image/stb_image.cpp
@@ -35,8 +35,17 @@ add_executable(
     src/graphics/index_buffer.cpp
 )
 
-target_include_directories(OpenGL PRIVATE src include)
+target_include_directories(Paranoia PRIVATE src include)
+target_link_libraries(Paranoia PRIVATE glfw OpenGL::GL)
+target_compile_definitions(Paranoia PRIVATE RES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/res/")
 
-target_link_libraries(OpenGL PRIVATE glfw OpenGL::GL)
+set(CPACK_PACKAGE_NAME "Paranoia")
+set(CPACK_PACKAGE_VERSION_MAJOR "0")
+set(CPACK_PACKAGE_VERSION_MINOR "1")
+set(CPACK_PACKAGE_VERSION_PATCH "0")
+set(CPACK_GENERATOR "NSIS")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.txt")
+install(TARGETS Paranoia RUNTIME DESTINATION bin)
+install(DIRECTORY res/ DESTINATION bin/res)
 
-target_compile_definitions(OpenGL PRIVATE RES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/res/")
+include(CPack)
