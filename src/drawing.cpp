@@ -14,7 +14,8 @@
 #include "graphics/vertex_buffer_layout.h"
 #include "graphics/index_buffer.h"
 
-void Game::init_drawing() {
+void Game::init_drawing()
+{
     glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
 
     glEnable(GL_BLEND);
@@ -45,6 +46,7 @@ void Game::init_drawing() {
     m_textures[3] = std::make_unique<Texture>(RES_DIR "textures/tile_dark_hovered.png");
     m_textures[4] = std::make_unique<Texture>(RES_DIR "textures/tile_selected.png");
     m_textures[5] = std::make_unique<Texture>(RES_DIR "textures/tile_dark_selected.png");
+    m_textures[6] = std::make_unique<Texture>(RES_DIR "textures/catboom.png");
 
     m_va = std::make_unique<VertexArray>();
     m_vb = std::make_unique<VertexBuffer>(consts::VERTEX_BUFFER_CAPACITY);
@@ -57,7 +59,8 @@ void Game::init_drawing() {
     m_ib = std::make_unique<IndexBuffer>(consts::INDEX_BUFFER_CAPACITY);
 }
 
-void Game::cleanup_drawing() {
+void Game::cleanup_drawing()
+{
     m_renderer.reset();
     m_shader.reset();
 
@@ -69,7 +72,8 @@ void Game::cleanup_drawing() {
     m_ib.reset();
 }
 
-void Game::draw() {
+void Game::draw()
+{
     m_renderer->clear();
     
     m_view =
@@ -82,10 +86,12 @@ void Game::draw() {
     float view_bottom = m_camera.y - m_fb_height / 2 / m_camera.zoom;
     float view_top    = m_camera.y + m_fb_height / 2 / m_camera.zoom;
 
-    for (const auto& [coord, tile] : m_state.map.get_tiles()) {
+    for (const auto& [coord, tile] : m_state.map.get_tiles())
+    {
         glm::vec2 center = hex_to_world(coord, consts::TILE_SIZE);
 
-        if (is_tile_visible(center, view_left, view_right, view_bottom, view_top)) {
+        if (is_tile_visible(center, view_left, view_right, view_bottom, view_top))
+        {
             unsigned int texture_id;
 
             if (m_selected_tile.has_value() && *m_selected_tile == coord) {
@@ -97,9 +103,19 @@ void Game::draw() {
             else {
                 texture_id = get_distance(coord, {0, 0}) <= 2 ? TILE            :TILE_DARK;
             };
-            
+
             add_tile(center, m_textures[texture_id].get());
         }
+    }
+
+    for (const auto& [id, player] : m_state.players)
+    {
+        glm::vec2 world_position = hex_to_world(
+            player.get_position(),
+            consts::TILE_SIZE
+        );
+
+        add_tile(world_position, m_textures[PLAYER].get());
     }
 
     flush();

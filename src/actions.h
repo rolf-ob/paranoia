@@ -9,6 +9,6 @@ struct SelectTileAction {
 };
 
 struct MovePlayerAction {
-    HexCoord prev_coord;
-    HexCoord new_coord;
+    unsigned int player_id;
+    HexCoord destination;
 };

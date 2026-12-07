@@ -29,13 +29,14 @@ public:
     void run();
 
 private:
-    enum TileIds {
+    enum TextureIds {
         TILE,
         TILE_DARK,
         TILE_HOVERED,
         TILE_DARK_HOVERED,
         TILE_SELECTED,
-        TILE_DARK_SELECTED
+        TILE_DARK_SELECTED,
+        PLAYER
     };
 
     static void framebuffer_size_callback(GLFWwindow* window, int width, int height);

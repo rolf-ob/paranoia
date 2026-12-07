@@ -15,13 +15,15 @@
 #include "graphics/vertex_buffer.h"
 #include "graphics/index_buffer.h"
 
-void Game::framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+void Game::framebuffer_size_callback(GLFWwindow* window, int width, int height)
+{
     auto* game = static_cast<Game*>(glfwGetWindowUserPointer(window));
     if (game)
         game->resize(width, height);
 }
 
-void Game::resize(int width, int height) {
+void Game::resize(int width, int height)
+{
     if (width == 0 || height == 0)
         return;
     
@@ -40,7 +42,8 @@ void Game::resize(int width, int height) {
     glfwGetWindowSize(m_window, &m_w_width, &m_w_height);
 }
 
-Game::Game() {
+Game::Game()
+{
     if (!glfwInit()) {
         throw std::runtime_error("Failed to initialize GLFW");
     }
@@ -74,16 +77,19 @@ Game::Game() {
     }
 
     m_state.map.generate(40);
+    m_state.players.emplace(0, Player(0, HexCoord{0, 0}));
 
     init_drawing();
 }
 
-Game::~Game() {
+Game::~Game()
+{
     cleanup_drawing();
     glfwTerminate();
 }
 
-glm::vec2 Game::get_mouse_world_position() {
+glm::vec2 Game::get_mouse_world_position()
+{
     double mouse_x, mouse_y;
     glfwGetCursorPos(m_window, &mouse_x, &mouse_y);
 
@@ -99,7 +105,8 @@ glm::vec2 Game::get_mouse_world_position() {
     };
 }
 
-unsigned int Game::get_texture_slot(const Texture* texture) {
+unsigned int Game::get_texture_slot(const Texture* texture)
+{
     unsigned int id = texture->get_renderer_id();
 
     auto iter = std::find_if(
@@ -124,7 +131,8 @@ unsigned int Game::get_texture_slot(const Texture* texture) {
     return new_slot;
 }
 
-void Game::add_tile(glm::vec2 center, const Texture* texture) {
+void Game::add_tile(glm::vec2 center, const Texture* texture)
+{
     if (m_vertex_count + consts::VERTICES_PER_TILE > consts::MAX_BATCH_TILES * consts::VERTICES_PER_TILE)
         flush();
 
@@ -147,7 +155,8 @@ void Game::add_tile(glm::vec2 center, const Texture* texture) {
     m_vertex_count += consts::VERTICES_PER_TILE;
 }
 
-bool Game::is_tile_visible(glm::vec2 center, float view_left, float view_right, float view_bottom, float view_top) {
+bool Game::is_tile_visible(glm::vec2 center, float view_left, float view_right, float view_bottom, float view_top)
+{
     float half_width = glm::sqrt(3.0f) * consts::TILE_SIZE / 2.0f;
     float half_height = consts::TILE_SIZE;
 
@@ -164,7 +173,8 @@ bool Game::is_tile_visible(glm::vec2 center, float view_left, float view_right, 
     );
 }
 
-void Game::flush() {
+void Game::flush()
+{
     if (m_vertices.empty())
         return;
 
@@ -187,7 +197,8 @@ void Game::flush() {
     m_vertex_count = 0;
 }
 
-void Game::run() {
+void Game::run()
+{
     m_last_frame = glfwGetTime();
 
     while (!glfwWindowShouldClose(m_window)) {
