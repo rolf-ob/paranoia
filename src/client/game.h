@@ -6,12 +6,14 @@
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 
-#include "game_state.h"
-#include "actions.h"
+#include "../game/game_state.h"
+#include "../game/actions.h"
+#include "../game/action_handler.h"
+
 #include "camera.h"
 #include "constants.h"
 
-#include "graphics/texture.h"
+#include "../graphics/texture.h"
 
 class Renderer;
 class Shader;
@@ -53,7 +55,7 @@ private:
 
     glm::vec2 get_mouse_world_position();
     unsigned int get_texture_slot(const Texture* texture);
-    void add_tile(glm::vec2 center, const Texture* texture);
+    void add_textured_quad(glm::vec2 center, glm::vec2 size, const Texture* texture);
     bool is_tile_visible(glm::vec2 center, float view_left, float view_right, float view_bottom, float view_top);
     void flush();
 
@@ -61,10 +63,8 @@ private:
     void update();
     void draw();
 
-    template<typename Action>
-    void handle_action(const Action& action);
-
     GameState m_state;
+    ActionHandler m_action_handler;
     GLFWwindow* m_window = nullptr;
     int m_w_width  = consts::WIDTH;
     int m_w_height = consts::HEIGHT;

@@ -2,7 +2,7 @@
 
 #include "vertex_array.h"
 #include "vertex_buffer_layout.h"
-#include "graphics.h"
+#include "../client/graphics.h"
 
 VertexArray::VertexArray() {
     glGenVertexArrays(1, &m_renderer_id);

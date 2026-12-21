@@ -2,8 +2,6 @@
 
 #include <string>
 
-#include "graphics.h"
-
 class Texture {
 private:
     unsigned int m_renderer_id;

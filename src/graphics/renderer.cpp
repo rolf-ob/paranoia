@@ -1,4 +1,4 @@
-#include "graphics.h"
+#include "../client/graphics.h"
 #include "renderer.h"
 
 void Renderer::clear() const {

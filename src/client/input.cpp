@@ -1,9 +1,10 @@
 #include <algorithm>
+#include <iostream>
 
 #include "game.h"
-#include "player.h"
-#include "hex_grid.h"
 #include "graphics.h"
+#include "../game/player.h"
+#include "../game/hex_grid.h"
 #include "constants.h"
 
 void Game::handle_input()
@@ -66,15 +67,23 @@ void Game::on_mouse(int button, int action, int mods)
     if (action != GLFW_PRESS)
         return;
     
-    if (button == GLFW_MOUSE_BUTTON_LEFT) {
-        SelectTileAction select_action{m_hovered_tile};
-        handle_action(select_action);
+    if (button == GLFW_MOUSE_BUTTON_LEFT)
+    {
+        if (m_selected_tile == m_hovered_tile) {
+            m_selected_tile.reset();
+        } else {
+            m_selected_tile = m_hovered_tile;
+        }
         return;
     }
 
-    if (button == GLFW_MOUSE_BUTTON_RIGHT) {
+    if (button == GLFW_MOUSE_BUTTON_RIGHT)
+    {
+        if (!m_hovered_tile.has_value())
+            return;
+
         MovePlayerAction move_action{0, *m_hovered_tile};
-        handle_action(move_action);
+        m_action_handler.handle_move_player_action(m_state, move_action);
         return;
     }
 }

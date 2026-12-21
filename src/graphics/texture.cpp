@@ -1,6 +1,6 @@
 #include "stb_image/stb_image.h"
 
-#include "graphics.h"
+#include "../client/graphics.h"
 #include "texture.h"
 
 Texture::Texture(const std::string& filepath)

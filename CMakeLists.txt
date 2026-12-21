@@ -20,13 +20,14 @@ add_executable(
     include/stb_image/stb_image.cpp
 
     src/main.cpp
-    src/game.cpp
-    src/input.cpp
-    src/physics.cpp
-    src/drawing.cpp
 
-    src/hex_map.cpp
-    src/action_handling.cpp
+    src/client/game.cpp
+    src/client/input.cpp
+    src/client/physics.cpp
+    src/client/drawing.cpp
+
+    src/game/hex_map.cpp
+    src/game/action_handler.cpp
     
     src/graphics/renderer.cpp
     src/graphics/shader.cpp
@@ -42,7 +43,7 @@ target_compile_definitions(Paranoia PRIVATE RES_DIR="${CMAKE_CURRENT_SOURCE_DIR}
 
 set(CPACK_PACKAGE_NAME "Paranoia")
 set(CPACK_PACKAGE_VERSION_MAJOR "0")
-set(CPACK_PACKAGE_VERSION_MINOR "1")
+set(CPACK_PACKAGE_VERSION_MINOR "2")
 set(CPACK_PACKAGE_VERSION_PATCH "0")
 set(CPACK_GENERATOR "NSIS")
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.txt")

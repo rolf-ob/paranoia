@@ -1,7 +1,7 @@
 #include <iostream>
 #include <exception>
 
-#include "game.h"
+#include "client/game.h"
 
 int main() {
     try {

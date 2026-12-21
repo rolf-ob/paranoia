@@ -1,6 +1,6 @@
 #include <cassert>
 
-#include "graphics.h"
+#include "../client/graphics.h"
 #include "index_buffer.h"
 
 IndexBuffer::IndexBuffer(unsigned int capacity) : m_count(0), m_capacity(capacity) {

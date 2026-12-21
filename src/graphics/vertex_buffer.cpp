@@ -1,6 +1,6 @@
 #include <cassert>
 
-#include "graphics.h"
+#include "../client/graphics.h"
 #include "vertex_buffer.h"
 
 VertexBuffer::VertexBuffer(unsigned int capacity) : m_capacity(capacity) {

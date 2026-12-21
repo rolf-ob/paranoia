@@ -3,7 +3,7 @@
 #include <vector>
 #include <cassert>
 
-#include "graphics.h"
+#include "../client/graphics.h"
 
 struct VertexBufferElement {
     unsigned int type;
@@ -31,9 +31,7 @@ public:
         : m_stride(0) {}
     
     template<typename type>
-    void push(unsigned int count) {
-        static_assert(false);
-    }
+    void push(unsigned int count) {static_assert(false);}
 
     inline const std::vector<VertexBufferElement>& get_elements() const {return m_elements;}
     inline unsigned int get_stride() const {return m_stride;}
@@ -46,13 +44,15 @@ inline void VertexBufferLayout::push<float>(unsigned int count) {
 }
 
 template<>
-inline void VertexBufferLayout::push<unsigned int>(unsigned int count) {
+inline void VertexBufferLayout::push<unsigned int>(unsigned int count)
+{
     m_elements.push_back({GL_UNSIGNED_INT, count, GL_FALSE});
     m_stride += count * VertexBufferElement::get_size_of_type(GL_UNSIGNED_INT);
 }
 
 template<>
-inline void VertexBufferLayout::push<unsigned char>(unsigned int count) {
+inline void VertexBufferLayout::push<unsigned char>(unsigned int count)
+{
     m_elements.push_back({GL_UNSIGNED_BYTE, count, GL_TRUE});
     m_stride += count * VertexBufferElement::get_size_of_type(GL_UNSIGNED_BYTE);
 }

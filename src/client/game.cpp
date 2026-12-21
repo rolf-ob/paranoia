@@ -3,17 +3,15 @@
 #include <stdexcept>
 
 #include "game.h"
-#include "camera.h"
-#include "constants.h"
-#include "hex_map.h"
+#include "../game/hex_map.h"
 
 #include "graphics.h"
-#include "graphics/renderer.h"
-#include "graphics/shader.h"
-#include "graphics/texture.h"
-#include "graphics/vertex_array.h"
-#include "graphics/vertex_buffer.h"
-#include "graphics/index_buffer.h"
+#include "../graphics/renderer.h"
+#include "../graphics/shader.h"
+#include "../graphics/texture.h"
+#include "../graphics/vertex_array.h"
+#include "../graphics/vertex_buffer.h"
+#include "../graphics/index_buffer.h"
 
 void Game::framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
@@ -131,13 +129,13 @@ unsigned int Game::get_texture_slot(const Texture* texture)
     return new_slot;
 }
 
-void Game::add_tile(glm::vec2 center, const Texture* texture)
+void Game::add_textured_quad(glm::vec2 center, glm::vec2 size, const Texture* texture)
 {
     if (m_vertex_count + consts::VERTICES_PER_TILE > consts::MAX_BATCH_TILES * consts::VERTICES_PER_TILE)
         flush();
 
     unsigned int texture_slot = (get_texture_slot(texture));
-    auto quad = get_hex_quad_vertices(center, consts::TILE_SIZE, static_cast<float>(texture_slot));
+    auto quad = get_hex_quad_vertices(center, size, static_cast<float>(texture_slot));
 
     for (const TileVertex& vertex : quad) {
         m_vertices.push_back(vertex.position.x);

@@ -3,7 +3,7 @@
 #include <sstream>
 #include <stdexcept>
 
-#include "graphics.h"
+#include "../client/graphics.h"
 #include "shader.h"
 
 Shader::Shader(const std::string& filepath) : m_filepath(filepath) {

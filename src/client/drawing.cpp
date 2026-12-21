@@ -3,16 +3,16 @@
 
 #include "game.h"
 #include "constants.h"
-#include "hex_map.h"
-#include "hex_grid.h"
+#include "../game/hex_map.h"
+#include "../game/hex_grid.h"
 
-#include "graphics/renderer.h"
-#include "graphics/shader.h"
-#include "graphics/texture.h"
-#include "graphics/vertex_array.h"
-#include "graphics/vertex_buffer.h"
-#include "graphics/vertex_buffer_layout.h"
-#include "graphics/index_buffer.h"
+#include "../graphics/renderer.h"
+#include "../graphics/shader.h"
+#include "../graphics/texture.h"
+#include "../graphics/vertex_array.h"
+#include "../graphics/vertex_buffer.h"
+#include "../graphics/vertex_buffer_layout.h"
+#include "../graphics/index_buffer.h"
 
 void Game::init_drawing()
 {
@@ -94,6 +94,7 @@ void Game::draw()
     for (const auto& [coord, tile] : m_state.map.get_tiles())
     {
         glm::vec2 center = hex_to_world(coord, consts::TILE_SIZE);
+        glm::vec2 size{consts::TILE_SIZE, consts::TILE_SIZE};
 
         if (is_tile_visible(center, view_left, view_right, view_bottom, view_top))
         {
@@ -109,18 +110,16 @@ void Game::draw()
                 texture_id = get_distance(coord, player_pos) <= 2 ? TILE            :TILE_DARK;
             };
 
-            add_tile(center, m_textures[texture_id].get());
+            add_textured_quad(center, size, m_textures[texture_id].get());
         }
     }
 
     for (const auto& [id, player] : m_state.players)
     {
-        glm::vec2 world_position = hex_to_world(
-            player.get_position(),
-            consts::TILE_SIZE
-        );
+        glm::vec2 center = hex_to_world(player.get_position(), consts::TILE_SIZE);
+        glm::vec2 size{consts::TILE_SIZE, consts::TILE_SIZE};
 
-        add_tile(world_position, m_textures[PLAYER].get());
+        add_textured_quad(center, size, m_textures[PLAYER].get());
     }
 
     flush();

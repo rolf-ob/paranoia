@@ -17,7 +17,8 @@ struct TileVertex {
 };
 
 struct HexCoordHash {
-    std::size_t operator()(const HexCoord& coord) const {
+    std::size_t operator()(const HexCoord& coord) const
+    {
         std::size_t hash1 = std::hash<int>{}(coord.q);
         std::size_t hash2 = std::hash<int>{}(coord.r);
 
@@ -34,7 +35,8 @@ enum class HexDirection {
     NorthWest
 };
 
-inline HexCoord get_neighbor(HexCoord hex, HexDirection direction) {
+inline HexCoord get_neighbor(HexCoord hex, HexDirection direction)
+{
     switch (direction) {
         case HexDirection::East:
             return {hex.q + 1, hex.r};
@@ -57,7 +59,8 @@ inline HexCoord get_neighbor(HexCoord hex, HexDirection direction) {
     return hex;
 }
 
-inline int get_distance(HexCoord a, HexCoord b) {
+inline int get_distance(HexCoord a, HexCoord b)
+{
     int aq = a.q;
     int ar = a.r;
     int as = -aq - ar;
@@ -81,7 +84,8 @@ inline bool operator!=(const HexCoord& a, const HexCoord& b) {
     return !(a.q == b.q && a.r == b.r);
 }
 
-inline glm::vec2 hex_to_world(HexCoord coord, float size) {
+inline glm::vec2 hex_to_world(HexCoord coord, float size)
+{
     glm::vec2 world;
 
     world.x = std::sqrt(3.0f) * size * (coord.q + coord.r / 2.0f);
@@ -90,7 +94,8 @@ inline glm::vec2 hex_to_world(HexCoord coord, float size) {
     return world;
 }
 
-inline HexCoord world_to_hex(glm::vec2 world, float size) { //!
+inline HexCoord world_to_hex(glm::vec2 world, float size)
+{ //!
     float q = (sqrt(3.0f) / 3.0f * world.x - 1.0f / 3.0f * world.y) / size;
     float r = (2.0f / 3.0f * world.y) / size;
     float s = -q - r;
@@ -113,9 +118,10 @@ inline HexCoord world_to_hex(glm::vec2 world, float size) { //!
     return {rounded_q, rounded_r};
 }
 
-inline std::array<glm::vec2, 4> get_hex_quad(glm::vec2 center, float size) {
-    float half_width  = sqrt(3.0f) * size / 2.0f;
-    float half_height = size;
+inline std::array<glm::vec2, 4> get_hex_quad(glm::vec2 center, glm::vec2 size)
+{
+    float half_width  = sqrt(3.0f) * size.x / 2.0f;
+    float half_height = size.y;
 
     return {
         glm::vec2(center.x - half_width, center.y - half_height),
@@ -125,7 +131,8 @@ inline std::array<glm::vec2, 4> get_hex_quad(glm::vec2 center, float size) {
     };
 }
 
-inline std::array<TileVertex, 4> get_hex_quad_vertices(glm::vec2 center, float size, float texture_id) {
+inline std::array<TileVertex, 4> get_hex_quad_vertices(glm::vec2 center, glm::vec2 size, float texture_id)
+{
     auto hex_quad = get_hex_quad(center, size);
 
     return {
