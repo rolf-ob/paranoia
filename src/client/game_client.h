@@ -24,10 +24,11 @@ class IndexBuffer;
 
 struct GLFWwindow;
 
-class Game {
+class GameClient
+{
 public:
-    Game();
-    ~Game();
+    GameClient();
+    ~GameClient();
     void run();
 
 private:

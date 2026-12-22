@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-#include "game.h"
+#include "game_client.h"
 #include "../game/hex_map.h"
 
 #include "graphics.h"
@@ -13,14 +13,14 @@
 #include "../graphics/vertex_buffer.h"
 #include "../graphics/index_buffer.h"
 
-void Game::framebuffer_size_callback(GLFWwindow* window, int width, int height)
+void GameClient::framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
-    auto* game = static_cast<Game*>(glfwGetWindowUserPointer(window));
-    if (game)
-        game->resize(width, height);
+    auto* game_client = static_cast<GameClient*>(glfwGetWindowUserPointer(window));
+    if (game_client)
+        game_client->resize(width, height);
 }
 
-void Game::resize(int width, int height)
+void GameClient::resize(int width, int height)
 {
     if (width == 0 || height == 0)
         return;
@@ -40,7 +40,7 @@ void Game::resize(int width, int height)
     glfwGetWindowSize(m_window, &m_w_width, &m_w_height);
 }
 
-Game::Game()
+GameClient::GameClient()
 {
     if (!glfwInit()) {
         throw std::runtime_error("Failed to initialize GLFW");
@@ -80,13 +80,13 @@ Game::Game()
     init_drawing();
 }
 
-Game::~Game()
+GameClient::~GameClient()
 {
     cleanup_drawing();
     glfwTerminate();
 }
 
-glm::vec2 Game::get_mouse_world_position()
+glm::vec2 GameClient::get_mouse_world_position()
 {
     double mouse_x, mouse_y;
     glfwGetCursorPos(m_window, &mouse_x, &mouse_y);
@@ -103,7 +103,7 @@ glm::vec2 Game::get_mouse_world_position()
     };
 }
 
-unsigned int Game::get_texture_slot(const Texture* texture)
+unsigned int GameClient::get_texture_slot(const Texture* texture)
 {
     unsigned int id = texture->get_renderer_id();
 
@@ -117,9 +117,8 @@ unsigned int Game::get_texture_slot(const Texture* texture)
     if (iter != m_batch_textures.end())
         return static_cast<unsigned int>(iter - m_batch_textures.begin());
     
-    if (m_batch_textures.size() >= consts::MAX_TEXTURE_SLOTS) {
+    if (m_batch_textures.size() >= consts::MAX_TEXTURE_SLOTS)
         flush();
-    }
 
     auto new_slot = static_cast<unsigned int>(m_batch_textures.size());
     
@@ -129,7 +128,7 @@ unsigned int Game::get_texture_slot(const Texture* texture)
     return new_slot;
 }
 
-void Game::add_textured_quad(glm::vec2 center, glm::vec2 size, const Texture* texture)
+void GameClient::add_textured_quad(glm::vec2 center, glm::vec2 size, const Texture* texture)
 {
     if (m_vertex_count + consts::VERTICES_PER_TILE > consts::MAX_BATCH_TILES * consts::VERTICES_PER_TILE)
         flush();
@@ -137,7 +136,8 @@ void Game::add_textured_quad(glm::vec2 center, glm::vec2 size, const Texture* te
     unsigned int texture_slot = (get_texture_slot(texture));
     auto quad = get_hex_quad_vertices(center, size, static_cast<float>(texture_slot));
 
-    for (const TileVertex& vertex : quad) {
+    for (const TileVertex& vertex : quad)
+    {
         m_vertices.push_back(vertex.position.x);
         m_vertices.push_back(vertex.position.y);
 
@@ -147,13 +147,13 @@ void Game::add_textured_quad(glm::vec2 center, glm::vec2 size, const Texture* te
         m_vertices.push_back(vertex.texture_id);
     }
 
-    for (int i : {0,1,2, 0,2,3}) {
+    for (int i : {0,1,2, 0,2,3})
         m_indices.push_back(m_vertex_count + i);
-    }
+    
     m_vertex_count += consts::VERTICES_PER_TILE;
 }
 
-bool Game::is_tile_visible(glm::vec2 center, float view_left, float view_right, float view_bottom, float view_top)
+bool GameClient::is_tile_visible(glm::vec2 center, float view_left, float view_right, float view_bottom, float view_top)
 {
     float half_width = glm::sqrt(3.0f) * consts::TILE_SIZE / 2.0f;
     float half_height = consts::TILE_SIZE;
@@ -171,7 +171,7 @@ bool Game::is_tile_visible(glm::vec2 center, float view_left, float view_right, 
     );
 }
 
-void Game::flush()
+void GameClient::flush()
 {
     if (m_vertices.empty())
         return;
@@ -180,9 +180,8 @@ void Game::flush()
     m_vb->update(m_vertices.data(), static_cast<unsigned int>(m_vertices.size() * sizeof(float)));
     m_ib->update(m_indices.data(), static_cast<unsigned int>(m_indices.size()));
 
-    for (unsigned int i = 0; i < m_batch_textures.size(); i++) {
+    for (unsigned int i = 0; i < m_batch_textures.size(); i++)
         m_batch_textures[i]->bind(i);
-    }
 
     m_shader->bind();
     m_shader->set_uniform_mat4f("u_mvp", m_mvp);
@@ -195,11 +194,12 @@ void Game::flush()
     m_vertex_count = 0;
 }
 
-void Game::run()
+void GameClient::run()
 {
     m_last_frame = glfwGetTime();
 
-    while (!glfwWindowShouldClose(m_window)) {
+    while (!glfwWindowShouldClose(m_window))
+    {
         double current_frame = glfwGetTime();
         m_delta_time_seconds = std::min(static_cast<float>(current_frame - m_last_frame), 0.1f);;
         m_last_frame = current_frame;

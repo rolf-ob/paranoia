@@ -1,7 +1,7 @@
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 
-#include "game.h"
+#include "game_client.h"
 #include "constants.h"
 #include "../game/hex_map.h"
 #include "../game/hex_grid.h"
@@ -14,7 +14,7 @@
 #include "../graphics/vertex_buffer_layout.h"
 #include "../graphics/index_buffer.h"
 
-void Game::init_drawing()
+void GameClient::init_drawing()
 {
     glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
 
@@ -59,7 +59,7 @@ void Game::init_drawing()
     m_ib = std::make_unique<IndexBuffer>(consts::INDEX_BUFFER_CAPACITY);
 }
 
-void Game::cleanup_drawing()
+void GameClient::cleanup_drawing()
 {
     m_renderer.reset();
     m_shader.reset();
@@ -72,7 +72,7 @@ void Game::cleanup_drawing()
     m_ib.reset();
 }
 
-void Game::draw()
+void GameClient::draw()
 {
     m_renderer->clear();
     

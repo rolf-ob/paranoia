@@ -3,10 +3,10 @@
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 
-#include "game.h"
+#include "game_client.h"
 #include "constants.h"
 
-void Game::update()
+void GameClient::update()
 {
     glm::vec2 mouse_world = get_mouse_world_position();
     HexCoord coord = world_to_hex(mouse_world, consts::TILE_SIZE);
