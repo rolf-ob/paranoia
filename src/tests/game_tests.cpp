@@ -16,7 +16,7 @@ void test_player_initial_coins()
     assert(player.get_coins() == 0);
 }
 
-void test_round_income()
+void test_turn_income()
 {
     GameState state;
     GameController controller(state);
@@ -27,14 +27,14 @@ void test_round_income()
     assert(iter != state.players.end());
     Player& player = iter->second;
     
-    controller.start_round();
+    controller.start_turn();
     assert(player.get_coins() == 1);
 }
 
 int main()
 {
     test_player_initial_coins();
-    test_round_income();
+    test_turn_income();
 
     std::cout << "All tests passed!\n";
 }

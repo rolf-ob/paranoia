@@ -7,7 +7,9 @@ class GameController
 public:
     explicit GameController(GameState& state);
 
-    void start_round();
+    void start_game();
+    void start_turn();
+    void end_turn();
 
 private:
     GameState& m_state;
